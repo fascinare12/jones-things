@@ -22,7 +22,7 @@ function room() {
   for (var j = 0; j < 7; j++) rc.fillRect(40 + j * 90, 20, 3, 80);
 }
 room();
-var strokes = [], cur = null, first = true, count = 0, tm = null;
+var strokes = [], drips = [], cur = null, first = true, count = 0, tm = null;
 var life = 22000;
 var lines = [
  'The tall pale pumpkin leans in. It reads backwards; it has always had to.',
@@ -31,7 +31,8 @@ var lines = [
  'Somebody has written on the glass for them, and no one has ever done that before.',
  'The letters are going soft at the edges. The pumpkins read faster.',
  'One of them says the word out loud, in a voice like a held breath.',
- 'Nobody on the table has ever been told anything from outside.'
+ 'Nobody on the table has ever been told anything from outside.',
+ 'A drop lets go of the last letter and runs. The pumpkins follow it down with their eyes, and lose the word.'
 ];
 function pos(e) { var b = c.getBoundingClientRect(); return [(e.clientX - b.left) * W / b.width, (e.clientY - b.top) * H / b.height]; }
 c.addEventListener('pointerdown', function (e) {
@@ -42,8 +43,18 @@ c.addEventListener('pointerdown', function (e) {
 c.addEventListener('pointermove', function (e) {
   if (!cur) return; cur.pts.push(pos(e)); cur.t = Date.now();
 });
+function spawnDrips(s) {
+  var n = Math.min(3, 1 + Math.floor(s.pts.length / 25));
+  for (var i = 0; i < n; i++) {
+    var p = s.pts[Math.floor(Math.random() * s.pts.length)];
+    drips.push({ x: p[0] + (Math.random() - 0.5) * 3, y: p[1], t0: Date.now() + 1200 + Math.random() * 3500,
+      v: 0.012 + Math.random() * 0.02, max: 40 + Math.random() * 110, w: 2 + Math.random() * 2.5 });
+  }
+  if (drips.length > 40) drips.splice(0, drips.length - 40);
+}
 function up() {
-  if (!cur) return; cur = null; count++;
+  if (!cur) return; var s = cur; cur = null; count++;
+  spawnDrips(s);
   if (tm) clearTimeout(tm);
   tm = setTimeout(function () {
     document.getElementById('m').textContent = lines[(count * 3 + Math.floor(Math.random() * 3)) % lines.length];
@@ -63,6 +74,15 @@ function frame() {
     for (var k = 1; k < s.pts.length; k++) fc.lineTo(s.pts[k][0], s.pts[k][1]);
     if (s.pts.length < 2) fc.lineTo(s.pts[0][0] + 0.1, s.pts[0][1]);
     fc.stroke();
+  }
+  for (var d = drips.length - 1; d >= 0; d--) {
+    var q = drips[d], a = now - q.t0;
+    if (a > life) { drips.splice(d, 1); continue; }
+    if (a < 0) continue;
+    var len = Math.min(q.max, a * q.v);
+    fc.globalAlpha = Math.max(0, 1 - a / life); fc.lineWidth = q.w;
+    fc.beginPath(); fc.moveTo(q.x, q.y); fc.lineTo(q.x, q.y + len); fc.stroke();
+    fc.beginPath(); fc.arc(q.x, q.y + len, q.w * 0.9, 0, 6.3); fc.fill();
   }
   x.drawImage(r, 0, 0); x.drawImage(f, 0, 0);
   requestAnimationFrame(frame);
