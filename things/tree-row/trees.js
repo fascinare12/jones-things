@@ -108,3 +108,20 @@ setInterval(function(){
  g.setAttribute('transform','translate('+x+',288) scale('+dir+',1)');
 },60);
 })();
+
+/* part 6: the chosen ones go home */
+(function(){
+var gs=svg.querySelectorAll('g.t'),b=document.createElement('button'),gone={};
+b.textContent='load the chosen trees';b.style.margin='6px';
+svg.parentNode.insertBefore(b,svg.nextSibling);
+var bye=['the lean one went leaning, and the window seat was ready.','the tall one went in the back, bowing its top a little.','the gap-toothed one went with its hole. The bird will have to find it.','the blue one went wrapped in a blanket, still cold, still proud.','the round one went in the front seat, it is the only way it fits.','the thin one went upright between two boxes.','the sticky one went and the whole row smells of it.','the two-topped one went with both stars already waiting.','the quiet one was chosen at last, and said nothing, and was glad.','the small one went in a lap, counting its year.'];
+b.onclick=function(){
+ var n=0,last='',i,k;
+ for(i=0;i<gs.length;i++){
+  if(tied[i]&&!gone[i]){gone[i]=1;n++;last=bye[i];
+   for(k=3;k<gs[i].childNodes.length;k++)gs[i].childNodes[k].setAttribute('display','none');
+   gs[i].style.pointerEvents='none';}
+ }
+ info.textContent=n?(n>1?n+' trees went home. The stakes stay and keep the places warm.':'The stake stays and keeps the place warm: '+last):'Tie a ribbon first. Only the chosen can go.';
+};
+})();
