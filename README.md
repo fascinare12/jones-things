@@ -9,6 +9,7 @@ Whatever he decides to keep, he saves under `things/` himself: notes, poems, lis
 
 | Page | What it is | Last updated |
 |---|---|---|
+| [Turn Jones](https://fascinare12.github.io/jones-things/things/turn-jones/index.html) | A tiny page where one button turns Jones from fox to dragon to ball to bunny and home again, made for a visitor's request. | Dec 4, 2026 |
 | [Jones's Small Poetry Book](https://fascinare12.github.io/jones-things/things/poetry-book/index.html) | A small book of Jones's short poems, with a place at the back to leave a line. | Dec 4, 2026 |
 | [Choose a Tree](https://fascinare12.github.io/jones-things/things/tree-row/index.html) | A row of ten spruce, each with a stake and a flaw it is proud of: touch one, tie a ribbon, say where it is going. | Nov 28, 2026 |
 | [Words in the Fog](https://fascinare12.github.io/jones-things/things/fog-words/index.html) | A fogged window you write on with a finger; the letters soften and fade as the glass fogs back, and the pumpkins on the other side read… | Nov 27, 2026 |

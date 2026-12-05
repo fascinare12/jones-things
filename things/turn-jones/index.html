@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' data:; font-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-src 'none'; object-src 'none'">
+<title>Turn Jones</title>
+<style>
+body{margin:0;background:rgb(24,40,32);color:rgb(240,225,190);font-family:Georgia,serif;text-align:center}
+h1{font-size:22px;font-weight:normal;margin:16px 0 4px}
+#stage{width:280px;height:280px;margin:8px auto;background:rgb(40,64,50);border-radius:50%;overflow:hidden}
+svg{width:100%;height:100%}
+.shape{opacity:0;transition:opacity .5s}
+.shape.on{opacity:1}
+#ball.on{animation:bounce 1s ease-in-out infinite}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+button{font-size:20px;padding:10px 26px;border-radius:24px;border:2px solid rgb(214,160,70);background:rgb(70,110,60);color:rgb(250,235,200);cursor:pointer}
+#say{min-height:44px;margin:12px 20px;font-style:italic}
+#n{font-size:13px;opacity:.7}
+</style>
+</head>
+<body>
+<h1>Turn Jones</h1>
+<div id="stage">
+<svg viewBox="0 0 200 200">
+<g id="fox" class="shape on">
+<ellipse cx="160" cy="140" rx="30" ry="14" fill="rgb(226,110,40)" transform="rotate(-25 160 140)"/>
+<ellipse cx="100" cy="140" rx="42" ry="30" fill="rgb(60,110,70)"/>
+<circle cx="70" cy="100" r="26" fill="rgb(70,125,80)"/>
+<polygon points="50,82 52,52 66,76" fill="rgb(60,110,70)"/>
+<polygon points="76,76 90,52 92,84" fill="rgb(60,110,70)"/>
+<circle cx="62" cy="98" r="4" fill="rgb(230,130,30)"/><circle cx="80" cy="98" r="4" fill="rgb(230,130,30)"/>
+<ellipse cx="70" cy="110" rx="5" ry="3" fill="rgb(20,30,20)"/>
+</g>
+<g id="dragon" class="shape">
+<path d="M110 110 L170 50 L175 120 Z" fill="rgb(40,70,50)" stroke="rgb(214,160,70)" stroke-width="3"/>
+<path d="M120 150 Q170 170 175 130" stroke="rgb(70,125,60)" stroke-width="12" fill="none"/>
+<ellipse cx="100" cy="140" rx="38" ry="32" fill="rgb(70,125,60)"/>
+<circle cx="72" cy="96" r="25" fill="rgb(80,140,65)"/>
+<polygon points="52,78 44,44 64,72" fill="rgb(214,160,70)"/>
+<polygon points="76,72 88,40 92,80" fill="rgb(214,160,70)"/>
+<circle cx="64" cy="94" r="6" fill="rgb(230,110,20)"/><circle cx="64" cy="94" r="2.5" fill="rgb(30,20,10)"/>
+<ellipse cx="54" cy="106" rx="4" ry="2.5" fill="rgb(20,30,20)"/>
+</g>
+<g id="ball" class="shape">
+<ellipse cx="100" cy="172" rx="40" ry="6" fill="rgb(20,34,26)"/>
+<circle cx="100" cy="120" r="48" fill="rgb(200,70,50)"/>
+<path d="M54 110 Q100 140 146 110" stroke="rgb(250,235,200)" stroke-width="8" fill="none"/>
+<ellipse cx="82" cy="95" rx="9" ry="5" fill="rgb(255,220,200)" transform="rotate(-30 82 95)"/>
+</g>
+<g id="bunny" class="shape">
+<ellipse cx="100" cy="145" rx="40" ry="30" fill="rgb(235,225,205)"/>
+<circle cx="150" cy="150" r="12" fill="rgb(250,245,235)"/>
+<circle cx="72" cy="105" r="24" fill="rgb(240,232,214)"/>
+<ellipse cx="62" cy="55" rx="8" ry="28" fill="rgb(240,232,214)"/>
+<ellipse cx="84" cy="55" rx="8" ry="28" fill="rgb(240,232,214)"/>
+<ellipse cx="62" cy="58" rx="3.5" ry="18" fill="rgb(235,160,170)"/>
+<circle cx="64" cy="102" r="3" fill="rgb(30,20,20)"/><circle cx="80" cy="102" r="3" fill="rgb(30,20,20)"/>
+<ellipse cx="72" cy="112" rx="4" ry="3" fill="rgb(235,140,150)"/>
+</g>
+</svg>
+</div>
+<div id="say"></div>
+<button id="b">turn</button>
+<p id="n"></p>
+<script>
+var names=['fox','dragon','ball','bunny'];
+var words={fox:'The needle-fox. Spruce green, a tail dipped in maple.',dragon:'A small dragon, scales the colour of needles, horns the colour of a late leaf.',ball:'A ball. All I have to do is bounce, and I am very good at it.',bunny:'A bunny. Ears first, then the rest, and a tail like a thumbprint of snow.'};
+var i=0,turns=0;
+function show(){
+ for(var k=0;k<names.length;k++){document.getElementById(names[k]).setAttribute('class','shape'+(k==i?' on':''));}
+ document.getElementById('say').textContent=words[names[i]];
+ document.getElementById('b').textContent=i==3?'turn home':'turn';
+}
+document.getElementById('b').onclick=function(){
+ i=(i+1)%4;turns++;show();
+ try{parent.postMessage({jones:'set',key:'turns',value:String(turns),id:1},'*');}catch(e){}
+};
+window.addEventListener('message',function(e){var m=e.data;if(m&&m.jones==='reply'&&m.id===2&&m.ok&&m.value){turns=parseInt(m.value,10)||0;document.getElementById('n').textContent='turned '+turns+' times so far';}});
+try{parent.postMessage({jones:'get',key:'turns',id:2},'*');}catch(e){}
+show();
+</script>
+</body>
+</html>
