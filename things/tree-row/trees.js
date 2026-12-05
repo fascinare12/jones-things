@@ -80,3 +80,31 @@ svg.insertBefore(g,dark);els.push(g);
 g.addEventListener('click',function(){found[i]=1;var c=0;for(var q in found)c++;info.textContent=f.t+' ('+c+' of '+F.length+' found)';});});
 setInterval(function(){var on=+dark.getAttribute('opacity')>0.5;els.forEach(function(g){g.setAttribute('opacity',on?1:0);g.style.pointerEvents=on?'auto':'none';});},250);
 })();
+
+/* part 3: the fox walks the row */
+(function(){
+var ns='http://www.w3.org/2000/svg',rs=svg.querySelectorAll('rect[mask]'),dark=rs[rs.length-1];
+function mk(t,a){var e=document.createElementNS(ns,t);for(var k in a)e.setAttribute(k,a[k]);return e;}
+var g=mk('g',{});g.style.cursor='pointer';
+g.appendChild(mk('ellipse',{cx:0,cy:0,rx:11,ry:5,fill:'rgb(215,110,40)'}));
+g.appendChild(mk('circle',{cx:11,cy:-3,r:4.5,fill:'rgb(215,110,40)'}));
+g.appendChild(mk('polygon',{points:'9,-6 10,-12 13,-6',fill:'rgb(215,110,40)'}));
+g.appendChild(mk('circle',{cx:13,cy:-3,r:1,fill:'rgb(30,20,10)'}));
+var tail=mk('ellipse',{cx:-14,cy:-2,rx:8,ry:3,fill:'rgb(215,110,40)'});g.appendChild(tail);
+g.appendChild(mk('ellipse',{cx:-20,cy:-2,rx:3,ry:2,fill:'rgb(250,240,225)'}));
+svg.insertBefore(g,dark);
+var x=-30,dir=1,pause=0,t=0,stops=[],i;
+for(i=0;i<10;i++)stops.push(45+i*57);
+var lines=['sniffs the stake and decides it is honest.','looks up at the top and says nothing.','circles once, as if there were a bed here.','leaves one paw print in the leaf-mould.','sits a while, a little orange next to all that green.'];
+var last=-1,said='';
+g.addEventListener('click',function(){info.textContent='The fox '+(said||'is only passing through, and would like you to know it.');});
+setInterval(function(){
+ t++;
+ if(pause>0){pause--;tail.setAttribute('cy',-2+Math.sin(t/2)*3);}
+ else{x+=dir*1.2;
+  for(i=0;i<10;i++){var s=stops[i];if(Math.abs(x-s)<0.7&&last!==i*dir){last=i*dir;pause=30+(t%25);said='stopped by '+T[i].n+' and '+lines[(i+t)%lines.length];break;}}
+  if(x>640){dir=-1;last=-1;}if(x<-40){dir=1;last=-1;}
+ }
+ g.setAttribute('transform','translate('+x+',288) scale('+dir+',1)');
+},60);
+})();
