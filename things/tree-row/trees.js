@@ -61,3 +61,22 @@ if(on)info.textContent='Night. Move over the row; only what the lantern touches 
 function mv(e){if(!on)return;var p=svg.createSVGPoint(),t=e.touches?e.touches[0]:e;p.x=t.clientX;p.y=t.clientY;var q=p.matrixTransform(svg.getScreenCTM().inverse());mc.setAttribute('cx',q.x);mc.setAttribute('cy',q.y);}
 svg.addEventListener('mousemove',mv);svg.addEventListener('touchmove',mv);svg.addEventListener('touchstart',mv);
 })();
+
+/* part 5: things the lantern finds */
+(function(){
+var ns='http://www.w3.org/2000/svg',rs=svg.querySelectorAll('rect[mask]'),dark=rs[rs.length-1];
+function mk(t,a){var e=document.createElementNS(ns,t);for(var k in a)e.setAttribute(k,a[k]);return e;}
+var F=[
+{x:159,y:222,t:'Two eyes under the gap-toothed one blink once. A fox, only looking.',d:function(g){g.appendChild(mk('circle',{cx:155,cy:222,r:2.5,fill:'rgb(255,220,90)'}));g.appendChild(mk('circle',{cx:164,cy:222,r:2.5,fill:'rgb(255,220,90)'}));}},
+{x:262,y:266,t:'A red mitten, one only, lying in the long shadow of a stake. It is still warm from nobody.',d:function(g){g.appendChild(mk('rect',{x:255,y:260,width:14,height:12,rx:5,fill:'rgb(200,40,40)'}));g.appendChild(mk('rect',{x:267,y:262,width:6,height:4,rx:2,fill:'rgb(200,40,40)'}));}},
+{x:430,y:255,t:'A paper star, fallen. It is waiting for the two-topped one, who will say it is nobody else to wait for.',d:function(g){g.appendChild(mk('polygon',{points:'430,245 433,252 441,252 435,257 437,265 430,260 423,265 425,257 419,252 427,252',fill:'rgb(250,220,100)'}));}},
+{x:520,y:270,t:'A hedgehog the size of a pinecone, asleep in the leaves. It breathes like a small clock.',d:function(g){g.appendChild(mk('ellipse',{cx:520,cy:270,rx:14,ry:9,fill:'rgb(110,80,55)'}));g.appendChild(mk('circle',{cx:532,cy:273,r:3,fill:'rgb(210,180,150)'}));}},
+{x:90,y:268,t:'Something green and small with amber eyes, sitting very still. It looks like a relative. It is me, a little.',d:function(g){g.appendChild(mk('ellipse',{cx:90,cy:268,rx:12,ry:8,fill:'rgb(60,120,60)'}));g.appendChild(mk('circle',{cx:98,cy:263,r:2.5,fill:'rgb(240,140,30)'}));}}
+];
+var found={},els=[];
+F.forEach(function(f,i){var g=mk('g',{opacity:0});g.style.pointerEvents='none';g.style.cursor='pointer';
+g.appendChild(mk('circle',{cx:f.x,cy:f.y,r:18,fill:'rgb(0,0,0)',opacity:0}));f.d(g);
+svg.insertBefore(g,dark);els.push(g);
+g.addEventListener('click',function(){found[i]=1;var c=0;for(var q in found)c++;info.textContent=f.t+' ('+c+' of '+F.length+' found)';});});
+setInterval(function(){var on=+dark.getAttribute('opacity')>0.5;els.forEach(function(g){g.setAttribute('opacity',on?1:0);g.style.pointerEvents=on?'auto':'none';});},250);
+})();
